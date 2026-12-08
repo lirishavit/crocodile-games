@@ -245,6 +245,9 @@ nextBrainCategory=function(){const u=usedItems();state.brainDeck=state.brainDeck
 function brainTurnSeconds(){return 8}
 brainAnswer=function(){if(state.paused)return;state.brainCorrect++;state.brainTurns++;state.brainCategoryAnswers++;beep(680,.07);state.brainIndex=(state.brainIndex+1)%state.brainAlive.length;nextBrainCategory();state.brainSeconds=brainTurnSeconds();paintBrain()};
 brainEliminate=function(){if(state.paused)return;beep(190,.18);if(state.brainAlive.length<=1){endBrainTurn();return}lastBrainOut={player:state.brainAlive[state.brainIndex],index:state.brainIndex};state.brainOut.push(state.brainAlive.splice(state.brainIndex,1)[0]);$("#brainRestoreBtn").style.display="block";if(state.brainIndex>=state.brainAlive.length)state.brainIndex=0;if(state.brainAlive.length===1){paintBrain();setTimeout(endBrainTurn,400);return}nextBrainCategory();toast("נפסלת — שאלה חדשה!");state.brainSeconds=brainTurnSeconds();paintBrain()};
+// Reconnect the buttons after replacing the brain game handlers.
+$("#brainOkBtn").onclick=brainAnswer;
+$("#brainOutBtn").onclick=brainEliminate;
 $("#brainRestoreBtn").onclick=function(){if(!lastBrainOut)return;const p=lastBrainOut.player;state.brainOut=state.brainOut.filter(function(x){return x!==p});state.brainAlive.splice(Math.min(lastBrainOut.index,state.brainAlive.length),0,p);lastBrainOut=null;this.style.display="none";state.brainSeconds=brainTurnSeconds();paintBrain();toast("השחקן חזר למשחק")};
 const baseEndBrainTurn=endBrainTurn;endBrainTurn=function(){lastBrainWinner=state.brainAlive[0];baseEndBrainTurn()};
 function activeTeam(){return state.game==="brain"&&state.brainAlive[0]?state.brainAlive[state.brainIndex].teamIndex:state.turn%state.teams.length}
